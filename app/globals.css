@@ -131,6 +131,17 @@ a {
   font-size: 14px;
 }
 
+.home-session {
+  display: flex;
+  align-items: baseline;
+  gap: 1.25rem;
+}
+
+.home-email {
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
 /* Auth */
 
 .auth {
