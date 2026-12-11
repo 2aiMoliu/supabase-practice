@@ -69,6 +69,48 @@ a {
   padding-block: 18px 15px;
 }
 
+.header-tools {
+  display: flex;
+  align-items: baseline;
+  gap: 20px;
+}
+
+.lang-switch {
+  display: inline-flex;
+  align-items: baseline;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+}
+
+.lang-button {
+  font: inherit;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+.lang-button:hover {
+  color: var(--ink);
+}
+
+.lang-button[aria-pressed="true"] {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: var(--margin);
+}
+
+.lang-button:disabled {
+  cursor: default;
+}
+
+.lang-sep {
+  margin-inline: 7px;
+  color: var(--rule);
+}
+
 .wordmark {
   font-family: var(--font-literata), Georgia, serif;
   font-size: 1.125rem;
@@ -126,9 +168,15 @@ a {
 
 .home-links {
   display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
   gap: 2rem;
   margin-top: clamp(2rem, 7vh, 4rem);
   font-size: 14px;
+}
+
+.home-links .lang-switch {
+  margin-left: auto;
 }
 
 .home-session {

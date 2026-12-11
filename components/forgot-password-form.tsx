@@ -2,12 +2,14 @@
 
 import { useState, type FormEvent } from "react";
 
+import { messages, type Locale } from "@/lib/i18n";
 import { createClient } from "@/lib/supabase/client";
 import { withTimeout } from "@/lib/with-timeout";
 
 const AUTH_TIMEOUT_MS = 15_000;
 
-export function ForgotPasswordForm() {
+export function ForgotPasswordForm({ locale }: { locale: Locale }) {
+  const copy = messages[locale].forgot;
   const [email, setEmail] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
@@ -34,10 +36,10 @@ export function ForgotPasswordForm() {
         return;
       }
 
-      setMessage("If that email exists, a reset link is on the way.");
+      setMessage(copy.sent);
       setPending(false);
     } catch {
-      setError("Could not send the link. Check your connection and try again.");
+      setError(copy.failed);
       setPending(false);
     }
   }
@@ -45,7 +47,7 @@ export function ForgotPasswordForm() {
   return (
     <form className="form" onSubmit={handleSubmit}>
       <label className="field">
-        <span>Email</span>
+        <span>{copy.email}</span>
         <input
           type="email"
           autoComplete="email"
@@ -59,7 +61,7 @@ export function ForgotPasswordForm() {
       {message ? <p className="form-message">{message}</p> : null}
 
       <button className="btn" type="submit" disabled={pending}>
-        {pending ? "Sending..." : "Send link"}
+        {pending ? copy.pending : copy.submit}
       </button>
     </form>
   );

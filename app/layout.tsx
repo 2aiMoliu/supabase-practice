@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Archivo, Literata } from "next/font/google";
 import "./globals.css";
 
+import { getLocale } from "@/lib/locale";
+
 const archivo = Archivo({
   variable: "--font-archivo",
   subsets: ["latin"],
@@ -19,10 +21,15 @@ export const metadata: Metadata = {
   description: "Private notes.",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+// The language comes from a cookie, so every route renders per request.
+export const instant = false;
+
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const locale = await getLocale();
+
   return (
     <html
-      lang="en"
+      lang={locale}
       className={`${archivo.variable} ${literata.variable}`}
     >
       <body>{children}</body>

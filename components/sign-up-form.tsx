@@ -2,12 +2,14 @@
 
 import { useState, type FormEvent } from "react";
 
+import { messages, type Locale } from "@/lib/i18n";
 import { createClient } from "@/lib/supabase/client";
 import { withTimeout } from "@/lib/with-timeout";
 
 const AUTH_TIMEOUT_MS = 15_000;
 
-export function SignUpForm() {
+export function SignUpForm({ locale }: { locale: Locale }) {
+  const copy = messages[locale].signUp;
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -44,10 +46,10 @@ export function SignUpForm() {
         return;
       }
 
-      setMessage("Check your email to confirm your account.");
+      setMessage(copy.confirmEmail);
       setPending(false);
     } catch {
-      setError("Could not create the account. Check your connection.");
+      setError(copy.failed);
       setPending(false);
     }
   }
@@ -55,7 +57,7 @@ export function SignUpForm() {
   return (
     <form className="form" onSubmit={handleSubmit}>
       <label className="field">
-        <span>Email</span>
+        <span>{copy.email}</span>
         <input
           type="email"
           autoComplete="email"
@@ -66,7 +68,7 @@ export function SignUpForm() {
       </label>
 
       <label className="field">
-        <span>Password</span>
+        <span>{copy.password}</span>
         <input
           type="password"
           autoComplete="new-password"
@@ -81,7 +83,7 @@ export function SignUpForm() {
       {message ? <p className="form-message">{message}</p> : null}
 
       <button className="btn" type="submit" disabled={pending}>
-        {pending ? "Creating account..." : "Create account"}
+        {pending ? copy.pending : copy.submit}
       </button>
     </form>
   );

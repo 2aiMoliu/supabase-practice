@@ -3,6 +3,7 @@
 import { useState, useTransition, type FormEvent } from "react";
 
 import { deleteNote, updateNote } from "@/app/notes/actions";
+import { messages, type Locale } from "@/lib/i18n";
 
 type NoteItemProps = {
   note: {
@@ -12,9 +13,11 @@ type NoteItemProps = {
     created_at: string;
   };
   date: string;
+  locale: Locale;
 };
 
-export function NoteItem({ note, date }: NoteItemProps) {
+export function NoteItem({ note, date, locale }: NoteItemProps) {
+  const copy = messages[locale].notes;
   const [editing, setEditing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
@@ -37,7 +40,7 @@ export function NoteItem({ note, date }: NoteItemProps) {
   }
 
   function handleDelete() {
-    if (!window.confirm("Delete this note?")) {
+    if (!window.confirm(copy.confirmDelete)) {
       return;
     }
 
@@ -79,10 +82,10 @@ export function NoteItem({ note, date }: NoteItemProps) {
                 onClick={handleCancel}
                 disabled={pending}
               >
-                Cancel
+                {copy.cancel}
               </button>
               <button className="btn" type="submit" disabled={pending}>
-                {pending ? "Saving..." : "Save"}
+                {pending ? copy.saving : copy.save}
               </button>
             </div>
           </form>
@@ -96,7 +99,7 @@ export function NoteItem({ note, date }: NoteItemProps) {
                 type="button"
                 onClick={() => setEditing(true)}
               >
-                Edit
+                {copy.edit}
               </button>
               <button
                 className="text-button"
@@ -104,7 +107,7 @@ export function NoteItem({ note, date }: NoteItemProps) {
                 onClick={handleDelete}
                 disabled={pending}
               >
-                Delete
+                {copy.delete}
               </button>
             </div>
           </>

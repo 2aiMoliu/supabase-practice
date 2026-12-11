@@ -3,6 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
+import { messages } from "@/lib/i18n";
+import { getLocale } from "@/lib/locale";
 import { createClient } from "@/lib/supabase/server";
 
 export async function addNote(formData: FormData) {
@@ -15,6 +17,8 @@ export async function addNote(formData: FormData) {
     redirect("/login");
   }
 
+  const copy = messages[await getLocale()].notes;
+
   const title = String(formData.get("title") ?? "").trim();
   const body = String(formData.get("body") ?? "").trim();
 
@@ -25,7 +29,7 @@ export async function addNote(formData: FormData) {
   const { error } = await supabase.from("notes").insert({ title, body });
 
   if (error) {
-    throw new Error(error.message);
+    throw new Error(copy.saveFailed);
   }
 
   redirect("/notes");
@@ -41,16 +45,18 @@ export async function updateNote(formData: FormData) {
     redirect("/login");
   }
 
+  const copy = messages[await getLocale()].notes;
+
   const id = String(formData.get("id") ?? "");
   const title = String(formData.get("title") ?? "").trim();
   const body = String(formData.get("body") ?? "").trim();
 
   if (!id) {
-    return { error: "Missing note." };
+    return { error: copy.missingNote };
   }
 
   if (!title) {
-    return { error: "A title is required." };
+    return { error: copy.titleRequired };
   }
 
   const { error } = await supabase
@@ -59,7 +65,7 @@ export async function updateNote(formData: FormData) {
     .eq("id", id);
 
   if (error) {
-    return { error: "Could not save the note." };
+    return { error: copy.saveFailed };
   }
 
   revalidatePath("/notes");
@@ -76,14 +82,16 @@ export async function deleteNote(id: string) {
     redirect("/login");
   }
 
+  const copy = messages[await getLocale()].notes;
+
   if (!id) {
-    return { error: "Missing note." };
+    return { error: copy.missingNote };
   }
 
   const { error } = await supabase.from("notes").delete().eq("id", id);
 
   if (error) {
-    return { error: "Could not delete the note." };
+    return { error: copy.deleteFailed };
   }
 
   revalidatePath("/notes");
