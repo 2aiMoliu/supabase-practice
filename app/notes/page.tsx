@@ -1,3 +1,4 @@
+import { io } from "next/cache";
 import { Suspense } from "react";
 
 import { LogoutButton } from "@/components/logout-button";
@@ -6,6 +7,10 @@ import { createClient } from "@/lib/supabase/server";
 import { addNote } from "./actions";
 
 async function NotesPanel() {
+  // cookies() can resolve during runtime prerendering. Keep the timestamp
+  // formatting out of every prerender, including prefetches.
+  await io();
+
   const supabase = await createClient();
   const {
     data: { user },
