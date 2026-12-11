@@ -19,29 +19,37 @@ export function SignUpForm() {
     setMessage(null);
     setPending(true);
 
-    const supabase = createClient();
-    const { data, error } = await supabase.auth.signUp({
-      email,
-      password,
-      options: {
-        emailRedirectTo: `${window.location.origin}/auth/confirm`,
-      },
-    });
+    try {
+      const supabase = createClient();
+      const { data, error } = await supabase.auth.signUp({
+        email,
+        password,
+        options: {
+          emailRedirectTo: `${window.location.origin}/auth/confirm`,
+        },
+      });
 
-    if (error) {
-      setError(error.message);
+      if (error) {
+        setError(error.message);
+        setPending(false);
+        return;
+      }
+
+      if (data.session) {
+        // Reset before navigating so the cached page is not left pending.
+        setPassword("");
+        setPending(false);
+        router.push("/notes");
+        router.refresh();
+        return;
+      }
+
+      setMessage("Check your email to confirm your account.");
       setPending(false);
-      return;
+    } catch {
+      setError("Could not create the account. Check your connection.");
+      setPending(false);
     }
-
-    if (data.session) {
-      router.push("/notes");
-      router.refresh();
-      return;
-    }
-
-    setMessage("Check your email to confirm your account.");
-    setPending(false);
   }
 
   return (

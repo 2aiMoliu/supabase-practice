@@ -17,20 +17,29 @@ export function LoginForm() {
     setError(null);
     setPending(true);
 
-    const supabase = createClient();
-    const { error } = await supabase.auth.signInWithPassword({
-      email,
-      password,
-    });
+    try {
+      const supabase = createClient();
+      const { error } = await supabase.auth.signInWithPassword({
+        email,
+        password,
+      });
 
-    if (error) {
-      setError(error.message);
+      if (error) {
+        setError(error.message);
+        setPending(false);
+        return;
+      }
+
+      // Clear the pending state before navigating. Next.js caches this page
+      // segment, so a pending form would come back on the next visit.
+      setPassword("");
       setPending(false);
-      return;
+      router.push("/notes");
+      router.refresh();
+    } catch {
+      setError("Could not sign in. Check your connection and try again.");
+      setPending(false);
     }
-
-    router.push("/notes");
-    router.refresh();
   }
 
   return (

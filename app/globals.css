@@ -135,9 +135,12 @@ a {
 
 .auth {
   flex: 1;
-  max-width: 24rem;
-  margin-inline: 0 auto;
   padding-block: clamp(4rem, 14vh, 9rem);
+}
+
+.auth .form,
+.auth .form-links {
+  max-width: 24rem;
 }
 
 .auth h1 {

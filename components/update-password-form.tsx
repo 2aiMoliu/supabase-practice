@@ -16,17 +16,25 @@ export function UpdatePasswordForm() {
     setError(null);
     setPending(true);
 
-    const supabase = createClient();
-    const { error } = await supabase.auth.updateUser({ password });
+    try {
+      const supabase = createClient();
+      const { error } = await supabase.auth.updateUser({ password });
 
-    if (error) {
-      setError(error.message);
+      if (error) {
+        setError(error.message);
+        setPending(false);
+        return;
+      }
+
+      // Reset before navigating so the cached page is not left pending.
+      setPassword("");
       setPending(false);
-      return;
+      router.push("/notes");
+      router.refresh();
+    } catch {
+      setError("Could not save the password. Check your connection.");
+      setPending(false);
     }
-
-    router.push("/notes");
-    router.refresh();
   }
 
   return (
