@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
 import { LogoutButton } from "@/components/logout-button";
+import { NoteItem } from "@/components/note-item";
 import { SiteHeader } from "@/components/site-header";
 import { createClient } from "@/lib/supabase/server";
 
@@ -12,6 +13,9 @@ function formatDate(value: string) {
   return new Intl.DateTimeFormat("en-GB", {
     day: "numeric",
     month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
   }).format(new Date(value));
 }
 
@@ -70,15 +74,11 @@ async function NotesPanel() {
       ) : null}
 
       {notes?.map((note) => (
-        <article className="note" key={note.id}>
-          <time className="note-time" dateTime={note.created_at}>
-            {formatDate(note.created_at)}
-          </time>
-          <div className="note-content">
-            <h2>{note.title}</h2>
-            {note.body ? <p>{note.body}</p> : null}
-          </div>
-        </article>
+        <NoteItem
+          key={note.id}
+          note={note}
+          date={formatDate(note.created_at)}
+        />
       ))}
     </>
   );

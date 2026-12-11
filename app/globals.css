@@ -260,7 +260,7 @@ a {
 
 .note {
   display: grid;
-  grid-template-columns: 84px minmax(0, 1fr);
+  grid-template-columns: 104px minmax(0, 1fr);
   border-top: 1px solid var(--rule);
 }
 
@@ -268,6 +268,7 @@ a {
   font-size: 12px;
   color: var(--muted);
   padding: 24px 16px 0 0;
+  white-space: nowrap;
 }
 
 .note-content {
@@ -332,6 +333,36 @@ a {
   display: flex;
   justify-content: flex-end;
   margin-top: 12px;
+}
+
+.note-actions {
+  display: flex;
+  gap: 16px;
+  margin-top: 14px;
+}
+
+.note-actions .text-button,
+.note-form-actions .text-button {
+  font-size: 12px;
+}
+
+.note-form input[type="hidden"] {
+  display: none;
+}
+
+.note-form-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 16px;
+  margin-top: 12px;
+}
+
+.note-content .form-error {
+  margin-top: 10px;
+  font-family: var(--font-archivo), system-ui, sans-serif;
+  font-size: 13px;
+  line-height: 1.5;
 }
 
 .note h2 {
