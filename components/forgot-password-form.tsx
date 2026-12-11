@@ -3,6 +3,9 @@
 import { useState, type FormEvent } from "react";
 
 import { createClient } from "@/lib/supabase/client";
+import { withTimeout } from "@/lib/with-timeout";
+
+const AUTH_TIMEOUT_MS = 15_000;
 
 export function ForgotPasswordForm() {
   const [email, setEmail] = useState("");
@@ -16,19 +19,27 @@ export function ForgotPasswordForm() {
     setMessage(null);
     setPending(true);
 
-    const supabase = createClient();
-    const { error } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: `${window.location.origin}/auth/confirm?next=/update-password`,
-    });
+    try {
+      const supabase = createClient();
+      const { error } = await withTimeout(
+        supabase.auth.resetPasswordForEmail(email, {
+          redirectTo: `${window.location.origin}/auth/confirm?next=/update-password`,
+        }),
+        AUTH_TIMEOUT_MS,
+      );
 
-    if (error) {
-      setError(error.message);
+      if (error) {
+        setError(error.message);
+        setPending(false);
+        return;
+      }
+
+      setMessage("If that email exists, a reset link is on the way.");
       setPending(false);
-      return;
+    } catch {
+      setError("Could not send the link. Check your connection and try again.");
+      setPending(false);
     }
-
-    setMessage("If that email exists, a reset link is on the way.");
-    setPending(false);
   }
 
   return (

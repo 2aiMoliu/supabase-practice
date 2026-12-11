@@ -1,12 +1,13 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 
 import { createClient } from "@/lib/supabase/client";
+import { withTimeout } from "@/lib/with-timeout";
+
+const AUTH_TIMEOUT_MS = 15_000;
 
 export function SignUpForm() {
-  const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -21,13 +22,16 @@ export function SignUpForm() {
 
     try {
       const supabase = createClient();
-      const { data, error } = await supabase.auth.signUp({
-        email,
-        password,
-        options: {
-          emailRedirectTo: `${window.location.origin}/auth/confirm`,
-        },
-      });
+      const { data, error } = await withTimeout(
+        supabase.auth.signUp({
+          email,
+          password,
+          options: {
+            emailRedirectTo: `${window.location.origin}/auth/confirm`,
+          },
+        }),
+        AUTH_TIMEOUT_MS,
+      );
 
       if (error) {
         setError(error.message);
@@ -36,11 +40,7 @@ export function SignUpForm() {
       }
 
       if (data.session) {
-        // Reset before navigating so the cached page is not left pending.
-        setPassword("");
-        setPending(false);
-        router.push("/notes");
-        router.refresh();
+        window.location.replace("/notes");
         return;
       }
 

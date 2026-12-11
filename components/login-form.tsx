@@ -1,12 +1,13 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 
 import { createClient } from "@/lib/supabase/client";
+import { withTimeout } from "@/lib/with-timeout";
+
+const AUTH_TIMEOUT_MS = 15_000;
 
 export function LoginForm() {
-  const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -19,10 +20,10 @@ export function LoginForm() {
 
     try {
       const supabase = createClient();
-      const { error } = await supabase.auth.signInWithPassword({
-        email,
-        password,
-      });
+      const { error } = await withTimeout(
+        supabase.auth.signInWithPassword({ email, password }),
+        AUTH_TIMEOUT_MS,
+      );
 
       if (error) {
         setError(error.message);
@@ -30,12 +31,9 @@ export function LoginForm() {
         return;
       }
 
-      // Clear the pending state before navigating. Next.js caches this page
-      // segment, so a pending form would come back on the next visit.
-      setPassword("");
-      setPending(false);
-      router.push("/notes");
-      router.refresh();
+      // A full document load avoids restoring this page from the router cache
+      // with a pending form.
+      window.location.replace("/notes");
     } catch {
       setError("Could not sign in. Check your connection and try again.");
       setPending(false);

@@ -1,12 +1,13 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 
 import { createClient } from "@/lib/supabase/client";
+import { withTimeout } from "@/lib/with-timeout";
+
+const AUTH_TIMEOUT_MS = 15_000;
 
 export function UpdatePasswordForm() {
-  const router = useRouter();
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
@@ -18,7 +19,10 @@ export function UpdatePasswordForm() {
 
     try {
       const supabase = createClient();
-      const { error } = await supabase.auth.updateUser({ password });
+      const { error } = await withTimeout(
+        supabase.auth.updateUser({ password }),
+        AUTH_TIMEOUT_MS,
+      );
 
       if (error) {
         setError(error.message);
@@ -26,11 +30,7 @@ export function UpdatePasswordForm() {
         return;
       }
 
-      // Reset before navigating so the cached page is not left pending.
-      setPassword("");
-      setPending(false);
-      router.push("/notes");
-      router.refresh();
+      window.location.replace("/notes");
     } catch {
       setError("Could not save the password. Check your connection.");
       setPending(false);
