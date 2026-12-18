@@ -14,9 +14,11 @@ type NoteItemProps = {
   };
   date: string;
   locale: Locale;
+  /** Optimistic row: not yet confirmed by the server, so not editable. */
+  pending?: boolean;
 };
 
-export function NoteItem({ note, date, locale }: NoteItemProps) {
+export function NoteItem({ note, date, locale, pending: optimistic = false }: NoteItemProps) {
   const copy = messages[locale].notes;
   const [editing, setEditing] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -59,12 +61,20 @@ export function NoteItem({ note, date, locale }: NoteItemProps) {
   }
 
   return (
-    <article className="note">
+    <article
+      className={optimistic ? "note note-pending" : "note"}
+      aria-busy={optimistic || undefined}
+    >
       <time className="note-time" dateTime={note.created_at}>
         {date}
       </time>
       <div className="note-content">
-        {editing ? (
+        {optimistic ? (
+          <>
+            <h2>{note.title}</h2>
+            {note.body ? <p>{note.body}</p> : null}
+          </>
+        ) : editing ? (
           <form className="note-form" onSubmit={handleSave}>
             <input type="hidden" name="id" value={note.id} />
             <input

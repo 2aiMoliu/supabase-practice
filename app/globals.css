@@ -312,6 +312,11 @@ a {
   border-top: 1px solid var(--rule);
 }
 
+/* Optimistic row: shown before the server confirms the save. */
+.note-pending {
+  opacity: 0.55;
+}
+
 .note-time {
   font-size: 12px;
   color: var(--muted);
