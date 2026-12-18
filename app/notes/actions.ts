@@ -1,21 +1,16 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { updateTag } from "next/cache";
 
+import { requireUserId } from "@/lib/auth";
 import { messages } from "@/lib/i18n";
 import { getLocale } from "@/lib/locale";
 import { createClient } from "@/lib/supabase/server";
 
 export async function addNote(formData: FormData) {
+  const userId = await requireUserId();
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) {
-    redirect("/login");
-  }
 
   const copy = messages[await getLocale()].notes;
 
@@ -32,18 +27,13 @@ export async function addNote(formData: FormData) {
     throw new Error(copy.saveFailed);
   }
 
+  updateTag(`notes:${userId}`);
   redirect("/notes");
 }
 
 export async function updateNote(formData: FormData) {
+  const userId = await requireUserId();
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) {
-    redirect("/login");
-  }
 
   const copy = messages[await getLocale()].notes;
 
@@ -68,19 +58,13 @@ export async function updateNote(formData: FormData) {
     return { error: copy.saveFailed };
   }
 
-  revalidatePath("/notes");
+  updateTag(`notes:${userId}`);
   return { error: null };
 }
 
 export async function deleteNote(id: string) {
+  const userId = await requireUserId();
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) {
-    redirect("/login");
-  }
 
   const copy = messages[await getLocale()].notes;
 
@@ -94,6 +78,6 @@ export async function deleteNote(id: string) {
     return { error: copy.deleteFailed };
   }
 
-  revalidatePath("/notes");
+  updateTag(`notes:${userId}`);
   return { error: null };
 }
