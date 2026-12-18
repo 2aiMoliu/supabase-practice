@@ -1,13 +1,12 @@
-import { io } from "next/cache";
-import { redirect } from "next/navigation";
 import { Suspense } from "react";
+import { unstable_rethrow } from "next/navigation";
 
 import { LogoutButton } from "@/components/logout-button";
 import { NoteItem } from "@/components/note-item";
 import { SiteHeader } from "@/components/site-header";
 import { messages, type Locale } from "@/lib/i18n";
 import { getLocale } from "@/lib/locale";
-import { createClient } from "@/lib/supabase/server";
+import { getNotes } from "@/lib/notes";
 
 import { addNote } from "./actions";
 
@@ -22,25 +21,19 @@ function formatDate(value: string, locale: Locale) {
 }
 
 async function NotesPanel({ locale }: { locale: Locale }) {
-  // cookies() can resolve during runtime prerendering. Keep the timestamp
-  // formatting out of every prerender, including prefetches.
-  await io();
-
   const copy = messages[locale].notes;
 
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) {
-    redirect("/login");
+  // No io() here: the auth read is a browser-private cache and the notes
+  // query is a tagged cache, so both can be served from the prefetched
+  // shell and the click lands instantly. Timestamps derive from
+  // note.created_at, never from the clock, so they are safe to reuse.
+  let notes: Awaited<ReturnType<typeof getNotes>> | undefined;
+  try {
+    notes = await getNotes();
+  } catch (error) {
+    // redirect() from the auth layer must keep unwinding to /login.
+    unstable_rethrow(error);
   }
-
-  const { data: notes, error } = await supabase
-    .from("notes")
-    .select("id, title, body, created_at")
-    .order("created_at", { ascending: false });
 
   return (
     <>
@@ -63,14 +56,14 @@ async function NotesPanel({ locale }: { locale: Locale }) {
         </div>
       </form>
 
-      {error ? (
+      {!notes ? (
         <div className="note">
           <span aria-hidden="true" />
           <p className="note-content note-empty">{copy.loadFailed}</p>
         </div>
       ) : null}
 
-      {!error && !notes?.length ? (
+      {notes && !notes.length ? (
         <div className="note">
           <span aria-hidden="true" />
           <p className="note-content note-empty">{copy.empty}</p>
