@@ -45,7 +45,7 @@ export function NotesBoard({
   const [visibleNotes, addOptimisticNote] = useOptimistic<
     VisibleNote[],
     VisibleNote
-  >(notes, (state, note) => [...state, note]);
+  >(notes, (state, note) => [note, ...state]);
 
   async function handleAdd(formData: FormData) {
     const title = String(formData.get("title") ?? "").trim();

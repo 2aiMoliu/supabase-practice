@@ -315,6 +315,28 @@ a {
 /* Optimistic row: shown before the server confirms the save. */
 .note-pending {
   opacity: 0.55;
+  animation: note-push-in 300ms ease-out;
+}
+
+/* The row grows from zero height, so the notes below it are pushed down
+   by the layout itself rather than jumping. */
+@keyframes note-push-in {
+  from {
+    opacity: 0;
+    max-height: 0;
+    overflow: hidden;
+  }
+  to {
+    opacity: 0.55;
+    max-height: 320px;
+    overflow: hidden;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .note-pending {
+    animation: none;
+  }
 }
 
 .note-time {
